@@ -35,7 +35,7 @@ public class teleopEmmeKennyKevin2 extends LinearOpMode {
 
         flywheelmotor.setVelocityPIDFCoefficients(P, I, D, F);
 
-        double driveSpeed = 1.0;
+        double driveSpeed = 1.15;
 
         double shooterRPM = 650;
         double minShooterRPM = 100;
@@ -61,6 +61,17 @@ public class teleopEmmeKennyKevin2 extends LinearOpMode {
             } else {
                 robot.intake.setPower(0);
             }
+            if (gamepad1.b) {
+                robot.intake.setPower(0.5);
+                servoPos =0;
+
+
+            }else {
+                robot.intake.setPower(0);
+                servoPos = 0.7;
+            }
+            flywheelServo.setPosition(servoPos);
+
 //
             // ----------------- DRIVETRAIN -----------------
             double y = -gamepad1.left_stick_y;
@@ -113,13 +124,7 @@ public class teleopEmmeKennyKevin2 extends LinearOpMode {
 
             //servo
 
-            if (gamepad1.y){
-                servoPos =0;
-            }
-            else{
-                servoPos =0.7;
-            }
-            flywheelServo.setPosition(servoPos);
+
 
 
 

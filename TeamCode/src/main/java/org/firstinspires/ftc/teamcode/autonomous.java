@@ -5,6 +5,7 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.Servo;
+import com.qualcomm.robotcore.util.ElapsedTime;
 
 @Autonomous(name = "Drive Forward", group = "Autonomous")
 public class autonomous extends LinearOpMode {
@@ -13,6 +14,8 @@ public class autonomous extends LinearOpMode {
     private static final double MOTOR_TICKS_PER_REV = 560.0;
     private static final double MOTOR_MAX_RPM = 300.0;
     private static final double SHOOTER_TO_MOTOR_RATIO = 4.0;
+    ElapsedTime timer = new ElapsedTime();
+
     @Override
     public void runOpMode() {
         robot.init(hardwareMap);
@@ -55,24 +58,34 @@ public class autonomous extends LinearOpMode {
 
 
             while (opModeIsActive()) {
-                // ----------------- INTAKE TOGGLE -----------------
-                double motorRPM = shooterRPM / SHOOTER_TO_MOTOR_RATIO;
-                if (motorRPM > MOTOR_MAX_RPM) motorRPM = MOTOR_MAX_RPM;
 
+                double motorRPM = shooterRPM / SHOOTER_TO_MOTOR_RATIO;
                 double targetTicksPerSec = motorRPM * MOTOR_TICKS_PER_REV / 60.0;
 
                 flywheelmotor.setVelocity(targetTicksPerSec);
 
-                // Drive for 2 seconds
-                sleep(5000);
+                timer.reset();
+
+                while (opModeIsActive() && timer.seconds() < 5.0) {
+                }
+
+                if (!opModeIsActive()) {
+                    break;
+                }
 
                 flywheelServo.setPosition(0.7);
                 robot.intake.setPower(-1);
 
-                sleep(5000);
+                sleep(10000);
+
+                flywheelmotor.setPower(0);
+                robot.intake.setPower(0);
+
+                break;
+            }
 
 
+                }
             }
         }
-    }
-}
+

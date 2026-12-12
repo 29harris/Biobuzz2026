@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.pedro;
+package pedro;
 
 import com.pedropathing.algorithm.Foresight;
 import com.pedropathing.algorithm.ForesightConfig;
@@ -18,9 +18,9 @@ import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 
 public class Constants {
     public static MecanumConfig drivetrainConfig = new MecanumConfig(c -> {
-        c.frontLeftName.set("BLD");
+        c.frontLeftName.set("FLD");
         c.frontRightName.set("FRD");
-        c.backLeftName.set("FLD");
+        c.backLeftName.set("BLD");
         c.backRightName.set("BRD");
         c.frontLeftDirection.set(DcMotorSimple.Direction.FORWARD);
         c.frontRightDirection.set(DcMotorSimple.Direction.REVERSE);
@@ -29,36 +29,34 @@ public class Constants {
     });
     public static ForesightConfig foresightConfig = new ForesightConfig(
             c -> {
-                Controller primaryTranslationalForward = Controller.proportional(0.258323287795345);
-                Controller secondaryTranslationalForward = Controller.proportional(0.09544355231500447);
-                Controller primaryTranslationalLateral = Controller.proportional(0.2968631226390545);
-                Controller secondaryTranslationalLateral = Controller.proportional(0.10968299148640194);
+                Controller primaryTranslationalForward = Controller.proportional(0.2652149252611854);
+                Controller secondaryTranslationalForward = Controller.proportional(0.0979898282106879);
+                Controller primaryTranslationalLateral = Controller.proportional(0.369224004333708);
+                Controller secondaryTranslationalLateral = Controller.proportional(0.13641840375420738);
 
                 c.forwardTranslational.set(Controller.piecewise(secondaryTranslationalForward).put(2.5, primaryTranslationalForward));
                 c.strafeTranslational.set(Controller.piecewise(secondaryTranslationalLateral).put(2.5, primaryTranslationalLateral));
 
-                c.coast.set(Controller.proportionalFeedforward(0.014865707191106255));
-                c.brake.set(Controller.proportionalFeedforward(0.012635851112440316));
+                c.coast.set(Controller.proportionalFeedforward(0.015056000930014458));
+                c.brake.set(Controller.proportionalFeedforward(0.012797600790512289));
 
-                c.headingFeedback.set(Controller.proportional(3.6921876417792285));
-                c.headingBrakeCoefficients.set(Vector2D.cartesian(0.055010703631919115, 0.0038383755837748147));
+                c.headingFeedback.set(Controller.proportional(3.8609774840891355));
+                c.headingBrakeCoefficients.set(Vector2D.cartesian(0.05110111748981284, 0.005245450573315987));
 
-                c.linearBrakeCoefficients.set(Matrix.diag(0.0757716055676114, 0.058091184626382825));
-                c.quadraticBrakeCoefficients.set(Matrix.diag(0.00136369710119233, 0.0018395449975571491));
+                c.linearBrakeCoefficients.set(Matrix.diag(0.008086386205337782, 0.06104984859632007));
+                c.quadraticBrakeCoefficients.set(Matrix.diag(1.0102287473656198E-4, 0.0017632433422207889));
 
-                //max speed por robot (0-1)
-                c.maxPathSpeed.set(1.0);
-                c.maxAchievableForwardVelocity.set(70.6389867370655);
-                c.maxAchievableStrafeVelocity.set(58.85935517918746);
-                c.naturalForwardDeceleration.set(53.366620053466164);
-                c.naturalStrafeDeceleration.set(81.62763161765264);
+                c.maxAchievableForwardVelocity.set(72.13971117779688);
+                c.maxAchievableStrafeVelocity.set(58.610656638952605);
+                c.naturalForwardDeceleration.set(50.04930604795351);
+                c.naturalStrafeDeceleration.set(80.38504305777596);
             }
     );
     public static PinpointConfig localizerConfig = new PinpointConfig(c -> {
         c.name.set("IMU");
         c.podType.set(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD);
-        c.xPodOffset.set(-3.553740734190453);
-        c.yPodOffset.set(-4.4354239035779095);
+        c.xPodOffset.set(-3.3548403161717215);
+        c.yPodOffset.set(-4.468217384158158);
         c.xPodDirection.set(GoBildaPinpointDriver.EncoderDirection.FORWARD);
         c.yPodDirection.set(GoBildaPinpointDriver.EncoderDirection.FORWARD);
         c.globalDistanceUnit.set(DistanceUnit.INCH);
@@ -71,5 +69,5 @@ public class Constants {
                 new Foresight(foresightConfig)
         );
     }
-    }
+}
 

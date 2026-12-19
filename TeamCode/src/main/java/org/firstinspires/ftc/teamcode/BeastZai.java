@@ -162,7 +162,11 @@ public class BeastZai extends LinearOpMode {
                 robot.flowerServoLeft.setPosition(1);
             }
 
+if (gamepad1.a){
+    zeroOffsetDeg = totalServoDeg / twoturngearratio;
+    turretAngleDeg = 0.0;
 
+}
             //-------------Drivetrain------------
 
             double forward = -gamepad1.left_stick_y;

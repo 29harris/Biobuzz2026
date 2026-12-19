@@ -6,11 +6,10 @@ import com.pedropathing.follower.ManualDrive;
 import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.Servo;
 
-import org.firstinspires.ftc.teamcode.pedro.Constants;
+import pedro.Constants;
 
 @Config
 
@@ -27,7 +26,7 @@ public class BeastZai extends LinearOpMode {
     private static final double AIM_TOLERANCE_RAD = Math.toRadians(2.0);
     boolean Flywheel_Shootable = false;
 
-    // venti is so freaking cute
+// venti is so freaking cute
     private static final double minVoltage = 0.0;   // measure min voltage
     private static final double maxVoltage = 3.3;   // measure max voltage
     private static final double VoltageRange = maxVoltage - minVoltage;
@@ -37,6 +36,9 @@ public class BeastZai extends LinearOpMode {
     private double prevServoDeg = 0;
     private double totalServoDeg = 0;
     private double zeroOffsetDeg = 0;
+
+
+
 
     boolean wasAiming = false;
     double holdX = 0;
@@ -58,8 +60,11 @@ public class BeastZai extends LinearOpMode {
         motor.setVelocity(targetTicksPerSec);
     }
 
+
+
     @Override
     public void runOpMode() throws InterruptedException {
+
 
         robot.init(hardwareMap);
         Follower follower = Constants.create(hardwareMap);
@@ -92,12 +97,10 @@ public class BeastZai extends LinearOpMode {
 
 
         double shooterRPM = 4000;
-//        2154
         double minShooterRPM = 100;
         double maxShooterRPM = 6000;
 
-        boolean toggleStateFlywheel = false;
-        boolean wasPressedFlywheel = false;
+
         double servoPos = 0.36;
 
 
@@ -111,27 +114,7 @@ public class BeastZai extends LinearOpMode {
         while (opModeIsActive()) {
 
             Pose robotPose = follower.pose();
-
-            // ----------------- Flower Mech -----------------
-            if (gamepad1.y) {
-                robot.flowerServoLeft.setPosition(0);
-            } else {
-                robot.flowerServoLeft.setPosition(1);
-            }
-
-
-            //-------------Drivetrain------------
-
-            double forward = -gamepad1.left_stick_y;
-            double strafe = -gamepad1.left_stick_x;   // Add '-' if left/right strafe is flipped
-            double turn = -gamepad1.right_stick_x;   // Add/remove '-' if manual turning is flipped
-            boolean driverMoving = Math.hypot(forward, strafe) > 0.08;
-            follower.manual(ManualDrive.fieldCentric(forward, strafe, turn, 0.0));
-
-
-
-            //Autoaim code here
-
+// auto aim
             double voltage = robot.turretEncoder.getVoltage();
             double currentServoDeg = ((voltage - minVoltage) / VoltageRange) * 360.0;
 
@@ -162,7 +145,34 @@ public class BeastZai extends LinearOpMode {
             power = Math.max(-1.0, Math.min(1.0, power));
             robot.turretServo.setPower(power);
 
+            // ----------------- INTAKE -----------------
+            if (gamepad1.left_bumper) {
+                robot.intakeMotor.setPower(1);
+
+            } else if (gamepad1.left_trigger_pressed) {
+                robot.intakeMotor.setPower(-1);
+            } else {
+                robot.intakeMotor.setPower(0);
+            }
+
+            // ----------------- Flower Mech -----------------
+            if (gamepad1.y) {
+                robot.flowerServoLeft.setPosition(0);
+            } else {
+                robot.flowerServoLeft.setPosition(1);
+            }
+
+
+            //-------------Drivetrain------------
+
+            double forward = -gamepad1.left_stick_y;
+            double strafe = -gamepad1.left_stick_x;   // Add '-' if left/right strafe is flipped
+            double turn = -gamepad1.right_stick_x;   // Add/remove '-' if manual turning is flipped
+            boolean driverMoving = Math.hypot(forward, strafe) > 0.08;
+            follower.manual(ManualDrive.fieldCentric(forward, strafe, turn, 0.0));
             follower.update();
+
+
 
             // ----------------- SHOOTER SPEED ADJUST -----------------
             if (gamepad1.dpad_up && !prevDpadUp) {
@@ -185,16 +195,17 @@ public class BeastZai extends LinearOpMode {
             // ----------------- FLYWHEEL -----------------
             double motorRPM = Math.min(MOTOR_MAX_RPM, shooterRPM / SHOOTER_TO_MOTOR_RATIO);
             double targetTicksPerSec = motorRPM * MOTOR_TICKS_PER_REV / 60.0;
-            boolean feedingShooter = false;
             if (gamepad1.right_bumper) {
                 flywheelmotor1.setVelocity(targetTicksPerSec);
                 flywheelmotor2.setVelocity(targetTicksPerSec);
                 // ----------------- SERVO FEEDER -----------------
                 if (gamepad1.right_trigger_pressed && Flywheel_Shootable) {
-                    servoPos = 0.35;
-                    feedingShooter = true;
+                    servoPos = 0.34;
+                    robot.intakeMotor.setPower(1);
                 } else {
                     servoPos = 0.37;
+                    robot.intakeMotor.setPower(0);
+
                 }
                 flywheelServo.setPosition(servoPos);
             }
@@ -203,18 +214,8 @@ public class BeastZai extends LinearOpMode {
                 flywheelmotor2.setVelocity(0);
                 servoPos = 0.37;
                 flywheelServo.setPosition(servoPos);
-
+                
             }
-            // ----------------- INTAKE -----------------
-            if (gamepad1.left_bumper || feedingShooter) {
-                robot.intakeMotor.setPower(1);
-            } else if (gamepad1.left_trigger_pressed) {
-                robot.intakeMotor.setPower(-1);
-            } else {
-                robot.intakeMotor.setPower(0);
-            }
-
-
 
 
 
@@ -241,9 +242,9 @@ public class BeastZai extends LinearOpMode {
             telemetry.addData("Pose Y", robotPose.y());
             telemetry.update();
             robot.turretEncoder.getVoltage();
+            }
         }
     }
-}
 
 
 

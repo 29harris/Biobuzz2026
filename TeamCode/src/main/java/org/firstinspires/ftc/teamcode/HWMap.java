@@ -1,23 +1,24 @@
 package org.firstinspires.ftc.teamcode;
+import com.qualcomm.robotcore.hardware.AnalogInput;
+import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
-import com.qualcomm.robotcore.hardware.CRServo;
-import com.qualcomm.robotcore.hardware.AnalogInput;
 
 public class HWMap {
     public DcMotor frontLeftDrive, frontRightDrive, backLeftDrive, backRightDrive;
     public DcMotorEx flywheelMotor1;
     public DcMotorEx flywheelMotor2;
-    public CRServo turretServo = null;
-    public AnalogInput turretEncoder = null;
+
 
 
     public DcMotor intakeMotor, outtake;
     public Servo flywheelServo;
     public Servo flowerServoLeft;
+    public CRServo turretServo = null;
+    public AnalogInput turretEncoder = null;
 
 
     public void init(HardwareMap hwMap) {
@@ -31,7 +32,6 @@ public class HWMap {
         flowerServoLeft = hwMap.get(Servo.class, "flowerServoLeft");
         turretServo = hwMap.get(CRServo.class, "turretServo");
         turretEncoder = hwMap.get(AnalogInput.class, "turretEncoder");
-
 
     }
 }

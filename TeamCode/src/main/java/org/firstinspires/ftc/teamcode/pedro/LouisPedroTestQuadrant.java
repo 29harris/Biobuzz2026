@@ -28,10 +28,10 @@ public class LouisPedroTestQuadrant extends OpMode {
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
     private final Pose start = poseFactory.of(56.75, 8.75, 270);
-    private final Pose path1 = poseFactory.of(8.8327, 8.7605, 270);
+    private final Pose path1 = poseFactory.of(6.3327, 8.7605, 270);
     private final Pose path1Control1 = poseFactory.of(32.75, 37.75, 0);
     private final Pose path1Control2 = poseFactory.of(10.75, 34.75, 0);
-    private final Pose path2Start = poseFactory.of(8.8327, 8.7605, 270);
+    private final Pose path2Start = poseFactory.of(6.3327, 8.7605, 270);
     private final Pose path2 = poseFactory.of(54.906, 9.9509, 270);
     private final Pose path2Control1 = poseFactory.of(17.888, 36.7989, 0);
     private final Pose path4 = poseFactory.of(8.7873, 95.8593, 90);
@@ -63,12 +63,12 @@ public class LouisPedroTestQuadrant extends OpMode {
         follower = Constants.create(hardwareMap);
         follower.setPose(start);
 
-        robot.flywheelServo.setPosition(0.7);
+        robot.flywheelServo.setPosition(0.34);
 
-        robot.flywheelMotor.setMode(DcMotorEx.RunMode.STOP_AND_RESET_ENCODER);
-        robot.flywheelMotor.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);
-        robot.flywheelMotor.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.FLOAT);
-        robot.flywheelMotor.setVelocityPIDFCoefficients(10.0, 0.5, 0.0, 12.0);
+        robot.flywheelMotor1.setMode(DcMotorEx.RunMode.STOP_AND_RESET_ENCODER);
+        robot.flywheelMotor1.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);
+        robot.flywheelMotor1.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.FLOAT);
+        robot.flywheelMotor1.setVelocityPIDFCoefficients(10.0, 0.5, 0.0, 12.0);
 
     }
 
@@ -76,54 +76,54 @@ public class LouisPedroTestQuadrant extends OpMode {
         double motorRPM = shooterRPM / SHOOTER_TO_MOTOR_RATIO;
         double targetTicksPerSec = motorRPM * MOTOR_TICKS_PER_REV / 60.0;
         return Command.build()
-                .setStart(() -> robot.flywheelMotor.setVelocity(targetTicksPerSec))
-                .setDone(() -> Math.abs(robot.flywheelMotor.getVelocity() - targetTicksPerSec) < 20)
-                .requiring(robot.flywheelMotor);
+                .setStart(() -> robot.flywheelMotor1.setVelocity(targetTicksPerSec))
+                .setDone(() -> Math.abs(robot.flywheelMotor1.getVelocity() - targetTicksPerSec) < 20)
+                .requiring(robot.flywheelMotor1);
     }
 
     private Command NomNomFlyZai(){
         return sequential(
-                instant(() -> robot.intake.setPower(1)),
+                instant(() -> robot.intakeMotor.setPower(-1)),
                 waitMs(50),
-                instant(() -> robot.intake.setPower(0)),
+                instant(() -> robot.intakeMotor.setPower(0)),
                 instant(() -> robot.flywheelServo.setPosition(0.0)),
                 waitMs(1000),
-                instant(() -> robot.intake.setPower(-1)),
+                instant(() -> robot.intakeMotor.setPower(1)),
                 waitMs(6000),
-                instant(() -> robot.flywheelServo.setPosition(0.7)),
-                instant(() -> robot.intake.setPower(0))
+                instant(() -> robot.flywheelServo.setPosition(0.34)),
+                instant(() -> robot.intakeMotor.setPower(0))
         );
     }
 
     private Command NomNomZai(double power){
         return Command.build()
-                .setStart(() -> robot.intake.setPower(power))
-                .setEnd((interrupted) -> robot.intake.setPower(0.0))
+                .setStart(() -> robot.intakeMotor.setPower(power))
+                .setEnd((interrupted) -> robot.intakeMotor.setPower(0.0))
                 .setDone(() -> false)
-                .requiring(robot.intake);
+                .requiring(robot.intakeMotor);
     }
 
     private Command PewPewZai(double shooterRPM) {
         return sequential(
                 SpinSpinZai(shooterRPM),
                 NomNomFlyZai(),
-                instant(() -> robot.flywheelMotor.setVelocity(0))
+                instant(() -> robot.flywheelMotor1.setVelocity(0))
         );
     }
     private Command autoRoutine() {
         return sequential(
-                PewPewZai(635),
-                instant(() -> robot.intake.setPower(-1)),
-                instant(() -> SpinSpinZai(635)),
+//                PewPewZai(625),
+//                instant(() -> robot.intakeMotor.setPower(1)),
+//                instant(() -> SpinSpinZai(625)),
                 follow(follower, path1()),
                 parallel(
-                        follow(follower, path2()),
-                        sequential(
-                                waitUntil(() -> follower.completion() >= 0.5),
-                                instant(() -> robot.intake.setPower(0))
-                        )
+                        follow(follower, path2())
+//                        sequential(
+//                                waitUntil(() -> follower.completion() >= 0.5),
+//                                instant(() -> robot.intakeMotor.setPower(0))
+//                        )
                 ),
-                PewPewZai(635),
+//                PewPewZai(625),
                 follow(follower, path4())
         );
     }
@@ -137,7 +137,7 @@ public class LouisPedroTestQuadrant extends OpMode {
     public void loop() {
         follower.update();
         Scheduler.execute();
-        double currentTicksPerSec = robot.flywheelMotor.getVelocity();
+        double currentTicksPerSec = robot.flywheelMotor1.getVelocity();
         double currentMotorRPM = (currentTicksPerSec * 60.0) / MOTOR_TICKS_PER_REV;
         double trueFlywheelRPM = currentMotorRPM * SHOOTER_TO_MOTOR_RATIO;
 
@@ -145,6 +145,10 @@ public class LouisPedroTestQuadrant extends OpMode {
         telemetry.addData("Ticks Per Sec", "%.1f", currentTicksPerSec);
         telemetry.update();
     }
+//    @Override
+//    public void stop() {
+//        OpModeStorage.autonomousEndPose = follower.pose(); //saves your position in that file
+//    }
 }
 
 

@@ -9,7 +9,7 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.Servo;
 
-import pedro.Constants;
+import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 @Config
 
@@ -66,7 +66,7 @@ public class BeastZaiTest extends LinearOpMode {
 
         boolean toggleStateFlywheel = false;
         boolean wasPressedFlywheel = false;
-        double servoPos = 0.7;
+        double servoPos = 0.34;
 
 
         boolean prevDpadUp = false;
@@ -78,59 +78,68 @@ public class BeastZaiTest extends LinearOpMode {
 
         while (opModeIsActive()) {
 
-                // ----------------- SHOOTER SPEED ADJUST -----------------
-                if (gamepad1.dpad_up && !prevDpadUp) {
-                    shooterRPM = Math.min(maxShooterRPM, shooterRPM + 10);
-                }
-                if (gamepad1.dpad_down && !prevDpadDown) {
-                    shooterRPM = Math.max(minShooterRPM, shooterRPM - 10);
-                }
+            // ----------------- SHOOTER SPEED ADJUST -----------------
+            if (gamepad1.dpad_up && !prevDpadUp) {
+                shooterRPM = Math.min(maxShooterRPM, shooterRPM + 10);
+            }
+            if (gamepad1.dpad_down && !prevDpadDown) {
+                shooterRPM = Math.max(minShooterRPM, shooterRPM - 10);
+            }
             if (gamepad1.dpad_left && !prevDpadLeft) {
                 shooterRPM = Math.min(maxShooterRPM, shooterRPM + 100);
             }
             if (gamepad1.dpad_right && !prevDpadRight) {
                 shooterRPM = Math.max(minShooterRPM, shooterRPM - 100);
             }
-                prevDpadUp = gamepad1.dpad_up;
+            prevDpadUp = gamepad1.dpad_up;
             prevDpadRight = gamepad1.dpad_right;
             prevDpadLeft = gamepad1.dpad_left;
             prevDpadDown = gamepad1.dpad_down;
 
-                // ----------------- FLYWHEEL TOGGLE -----------------
-                if (gamepad1.right_bumper && !wasPressedFlywheel) {
-                    toggleStateFlywheel = !toggleStateFlywheel;
-                }
-                wasPressedFlywheel = gamepad1.right_bumper;
+            // ----------------- FLYWHEEL TOGGLE -----------------
+            if (gamepad1.right_bumper && !wasPressedFlywheel) {
+                toggleStateFlywheel = !toggleStateFlywheel;
+            }
+            wasPressedFlywheel = gamepad1.right_bumper;
 
-                double motorRPM = Math.min(MOTOR_MAX_RPM, shooterRPM / SHOOTER_TO_MOTOR_RATIO);
-                double targetTicksPerSec = motorRPM * MOTOR_TICKS_PER_REV / 60.0;
+            double motorRPM = Math.min(MOTOR_MAX_RPM, shooterRPM / SHOOTER_TO_MOTOR_RATIO);
+            double targetTicksPerSec = motorRPM * MOTOR_TICKS_PER_REV / 60.0;
 
-                if (toggleStateFlywheel) {
-                    flywheelmotor1.setVelocity(targetTicksPerSec);
-                    flywheelmotor2.setVelocity(targetTicksPerSec);
+            if (toggleStateFlywheel) {
+                flywheelmotor1.setVelocity(targetTicksPerSec);
+                flywheelmotor2.setVelocity(targetTicksPerSec);
 
-                } else {
-                    flywheelmotor1.setVelocity(0);
-                    flywheelmotor2.setVelocity(0);
+            } else {
+                flywheelmotor1.setVelocity(0);
+                flywheelmotor2.setVelocity(0);
 
-                }
-
-
-
-                // ----------------- TELEMETRY -----------------
-                double fly_tps = flywheelmotor1.getVelocity();
-                double fly_motorRPM = fly_tps * 60.0 / MOTOR_TICKS_PER_REV;
-                double fly_shooterRPM = fly_motorRPM * SHOOTER_TO_MOTOR_RATIO;
+            }
 
 
-                telemetry.addData("Target Shooter RPM", shooterRPM);
-                telemetry.addData("Shooter RPM (est)", fly_shooterRPM);
-                telemetry.update();
+
+            // ----------------- TELEMETRY -----------------
+            double fly_tps = flywheelmotor1.getVelocity();
+            double fly_motorRPM = fly_tps * 60.0 / MOTOR_TICKS_PER_REV;
+            double fly_shooterRPM = fly_motorRPM * SHOOTER_TO_MOTOR_RATIO;
+
+
+            telemetry.addData("Target Shooter RPM", shooterRPM);
+            telemetry.addData("Shooter RPM (est)", fly_shooterRPM);
+            telemetry.update();
 
             telemetry.update();
-            }
+        }
+        // ----------------- INTAKE TOGGLE -----------------
+        if (gamepad1.left_bumper) {
+            robot.intakeMotor.setPower(1);
+
+        } else if (gamepad1.left_trigger_pressed) {
+            robot.intakeMotor.setPower(-1);
+        } else {
+            robot.intakeMotor.setPower(0);
         }
     }
+}
 
 
 

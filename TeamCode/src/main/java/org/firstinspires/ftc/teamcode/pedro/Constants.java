@@ -1,4 +1,4 @@
-package pedro;
+package org.firstinspires.ftc.teamcode.pedro;
 
 import com.pedropathing.algorithm.Foresight;
 import com.pedropathing.algorithm.ForesightConfig;
@@ -29,34 +29,34 @@ public class Constants {
     });
     public static ForesightConfig foresightConfig = new ForesightConfig(
             c -> {
-                Controller primaryTranslationalForward = Controller.proportional(0.2652149252611854);
-                Controller secondaryTranslationalForward = Controller.proportional(0.0979898282106879);
-                Controller primaryTranslationalLateral = Controller.proportional(0.369224004333708);
-                Controller secondaryTranslationalLateral = Controller.proportional(0.13641840375420738);
+                Controller primaryTranslationalForward = Controller.proportional(0.2265815014336524);
+                Controller secondaryTranslationalForward = Controller.proportional(0.08371581041051133);
+                Controller primaryTranslationalLateral = Controller.proportional(0.27030856450225865);
+                Controller secondaryTranslationalLateral = Controller.proportional(0.09987179180571729);
 
                 c.forwardTranslational.set(Controller.piecewise(secondaryTranslationalForward).put(2.5, primaryTranslationalForward));
                 c.strafeTranslational.set(Controller.piecewise(secondaryTranslationalLateral).put(2.5, primaryTranslationalLateral));
 
-                c.coast.set(Controller.proportionalFeedforward(0.015056000930014458));
-                c.brake.set(Controller.proportionalFeedforward(0.012797600790512289));
+                c.coast.set(Controller.proportionalFeedforward(0.022744083920313306));
+                c.brake.set(Controller.proportionalFeedforward(0.01933247133226631));
 
-                c.headingFeedback.set(Controller.proportional(3.8609774840891355));
-                c.headingBrakeCoefficients.set(Vector2D.cartesian(0.05110111748981284, 0.005245450573315987));
+                c.headingFeedback.set(Controller.proportional(3.019356221702912));
+                c.headingBrakeCoefficients.set(Vector2D.cartesian(0.04958089688406001, 0.005158511932817255));
 
-                c.linearBrakeCoefficients.set(Matrix.diag(0.008086386205337782, 0.06104984859632007));
-                c.quadraticBrakeCoefficients.set(Matrix.diag(1.0102287473656198E-4, 0.0017632433422207889));
+                c.linearBrakeCoefficients.set(Matrix.diag(0.03981734574809439, 0.046097987624100216));
+                c.quadraticBrakeCoefficients.set(Matrix.diag(0.002369485282247934, 0.0019538886153033525));
 
-                c.maxAchievableForwardVelocity.set(72.13971117779688);
-                c.maxAchievableStrafeVelocity.set(58.610656638952605);
-                c.naturalForwardDeceleration.set(50.04930604795351);
-                c.naturalStrafeDeceleration.set(80.38504305777596);
+                c.maxAchievableForwardVelocity.set(51.33634338789151);
+                c.maxAchievableStrafeVelocity.set(40.8786165241307);
+                c.naturalForwardDeceleration.set(69.14601822499479);
+                c.naturalStrafeDeceleration.set(91.30025087193529);
             }
     );
     public static PinpointConfig localizerConfig = new PinpointConfig(c -> {
         c.name.set("IMU");
         c.podType.set(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD);
-        c.xPodOffset.set(-3.3548403161717215);
-        c.yPodOffset.set(-4.468217384158158);
+        c.xPodOffset.set(-2.0551833205335726);
+        c.yPodOffset.set(-7.530796321358268);
         c.xPodDirection.set(GoBildaPinpointDriver.EncoderDirection.FORWARD);
         c.yPodDirection.set(GoBildaPinpointDriver.EncoderDirection.FORWARD);
         c.globalDistanceUnit.set(DistanceUnit.INCH);
